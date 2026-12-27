@@ -43,10 +43,10 @@
 
     #title-wrap {
       position: fixed;
-      top: max(env(safe-area-inset-top, 0px), 14px);
+      top: max(env(safe-area-inset-top, 0px), 10px);
       left: 0;
       right: 0;
-      padding-top: clamp(14px, 4.0vh, 36px);
+      padding-top: clamp(10px, 2.8vh, 26px);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -57,7 +57,7 @@
     #title {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", system-ui, sans-serif;
       font-weight: 300;
-      font-size: clamp(18px, 4.7vw, 24px);
+      font-size: clamp(18px, 4.6vw, 24px);
       letter-spacing: 0.08em;
       color: rgba(248, 244, 255, 0.95);
       text-shadow:
@@ -78,12 +78,12 @@
     (() => {
       // ============================================================
       // Настройки текста (можно изменить здесь или через URL:
-      // ?title=для тебя:&word=люблю&particles=ялюблю)
+      // ?title=для тебя:&word=ялюблю&particles=ялюблю)
       // ============================================================
       const params = new URLSearchParams(window.location.search);
       const CONFIG = {
         title: params.get("title") || "для тебя:",
-        word: (params.get("word") || "люблю").replace(/\s+/g, "") || "люблю",
+        word: (params.get("word") || "ялюблю").replace(/\s+/g, "") || "ялюблю",
         particleWord: (params.get("particles") || "ялюблю").replace(/\s+/g, "") || "ялюблю",
         bloomDelay: 0.42,
         bloomDuration: 4.8,
@@ -160,9 +160,9 @@
 
       // ============================================================
       // Единая палитра цветов (LUT — ноль аллокаций на кадр)
-      //   0..95    : чистая сирень (глубокий фиолет -> сиреневый -> жемчужно-лавандовый)
-      //   96..191  : тёплая розовато-сиреневая нота (для богатства живой грозди)
-      //   192..223 : свежие бархатные изумрудно-зелёные сердцевидные листья сирени
+      //   0..95    : прохладная лавандово-белая сирень (выраженный 3D-рельеф)
+      //   96..191  : тёплая жемчужно-лавандовая нота для разделения соседних цветков
+      //   192..223 : серебристо-изумрудные бархатные листья сирени
       //   224..247 : тонкая древесная веточка
       // ============================================================
       const LILAC_LEVELS = 96;
@@ -186,59 +186,59 @@
         PAL_CSS[idx] = `rgb(${ri},${gi},${bi})`;
       }
 
-      // 1. Нежный лавандово-белый градиент (0..95) — лунный перламутр с прохладной лавандой в тенях
+      // 1. Лавандово-белый с чёткими глубокими сумеречно-лавандовыми складками (0..95)
       for (let i = 0; i < LILAC_LEVELS; i++) {
         const v = i / (LILAC_LEVELS - 1);
         let r, g, b;
-        if (v < 0.24) {
-          // Мягкие сумеречные лавандовые тени внутри грозди (дают чистый 3D-объём)
-          const t = v / 0.24;
-          r = mix(38, 102, t);
-          g = mix(28, 86, t);
-          b = mix(72, 160, t);
-        } else if (v < 0.54) {
-          // Нежнейшая пастельная лаванда
-          const t = (v - 0.24) / 0.30;
-          r = mix(102, 186, t);
-          g = mix(86, 172, t);
-          b = mix(160, 232, t);
-        } else if (v < 0.80) {
-          // Молочно-лавандовый белый свет
-          const t = (v - 0.54) / 0.26;
-          r = mix(186, 236, t);
-          g = mix(172, 228, t);
-          b = mix(232, 252, t);
+        if (v < 0.26) {
+          // Глубокие лавандово-индиговые тени между лепестками и в центре каждого цветочка
+          const t = v / 0.26;
+          r = mix(24, 86, t);
+          g = mix(18, 70, t);
+          b = mix(54, 148, t);
+        } else if (v < 0.56) {
+          // Нежная пастельная лаванда
+          const t = (v - 0.26) / 0.30;
+          r = mix(86, 178, t);
+          g = mix(70, 162, t);
+          b = mix(148, 228, t);
+        } else if (v < 0.82) {
+          // Светящийся молочно-лавандовый
+          const t = (v - 0.56) / 0.26;
+          r = mix(178, 234, t);
+          g = mix(162, 226, t);
+          b = mix(228, 252, t);
         } else {
-          // Жемчужно-белый с тончайшим лавандовым отблеском
-          const t = (v - 0.80) / 0.20;
-          r = mix(236, 255, t);
-          g = mix(228, 252, t);
+          // Чистый лунный жемчужно-белый край лепестка
+          const t = (v - 0.82) / 0.18;
+          r = mix(234, 255, t);
+          g = mix(226, 252, t);
           b = mix(252, 255, t);
         }
         setPal(i, r, g, b);
       }
 
-      // 2. Тёплая жемчужно-сиреневая нота (96..191) — для живого перламутрового перелива соцветий
+      // 2. Тёплая жемчужно-сиреневая нота (96..191) — помогает глазу разделять соседние цветочки!
       for (let i = 0; i < LILAC_LEVELS; i++) {
         const v = i / (LILAC_LEVELS - 1);
         let r, g, b;
-        if (v < 0.24) {
-          const t = v / 0.24;
-          r = mix(46, 118, t);
-          g = mix(32, 94, t);
-          b = mix(76, 162, t);
-        } else if (v < 0.54) {
-          const t = (v - 0.24) / 0.30;
-          r = mix(118, 202, t);
-          g = mix(94, 184, t);
-          b = mix(162, 236, t);
-        } else if (v < 0.80) {
-          const t = (v - 0.54) / 0.26;
-          r = mix(202, 244, t);
-          g = mix(184, 236, t);
-          b = mix(236, 254, t);
+        if (v < 0.26) {
+          const t = v / 0.26;
+          r = mix(32, 102, t);
+          g = mix(20, 78, t);
+          b = mix(58, 150, t);
+        } else if (v < 0.56) {
+          const t = (v - 0.26) / 0.30;
+          r = mix(102, 198, t);
+          g = mix(78, 178, t);
+          b = mix(150, 234, t);
+        } else if (v < 0.82) {
+          const t = (v - 0.56) / 0.26;
+          r = mix(198, 244, t);
+          g = mix(178, 236, t);
+          b = mix(234, 254, t);
         } else {
-          const t = (v - 0.80) / 0.20;
+          const t = (v - 0.82) / 0.18;
           r = mix(244, 255, t);
           g = mix(236, 254, t);
           b = mix(254, 255, t);
@@ -299,15 +299,15 @@
       let H = 0;
       let DPR = 1;
 
-      let cols = 100;
-      let rows = 90;
+      let cols = 128;
+      let rows = 124;
       let cellW = 4;
       let cellH = 5.4;
-      let fontSize = 5.6;
+      let fontSize = 5.8;
       let gridOriginX = 0;
       let gridOriginY = 0;
-      let plumeScalePx = 180;
-      let centerY = 360;
+      let plumeScalePx = 220;
+      let centerY = 380;
 
       let zBuf = new Float32Array(1);
       let colorIdxBuf = new Uint8Array(1);
@@ -318,7 +318,7 @@
       const particleChars = Array.from(CONFIG.particleWord);
 
       // ============================================================
-      // Плавающие сиреневые боке-огоньки на фоне
+      // Плавающие лавандово-белые боке-огоньки на фоне
       // ============================================================
       const BOKEH_COUNT = 18;
       const bokehSprites = [];
@@ -356,23 +356,23 @@
           rotSpeed: (Math.random() - 0.5) * 0.25,
           vx: (Math.random() - 0.35) * 0.011,
           vy: -(0.007 + Math.random() * 0.016),
-          alpha: 0.11 + Math.random() * 0.24,
+          alpha: 0.11 + Math.random() * 0.23,
           phase: Math.random() * Math.PI * 2,
           sprite: bokehSprites[i % bokehSprites.length],
         });
       }
 
       // ============================================================
-      // НАСТОЯЩАЯ ПЫШНАЯ ВЕТКА СИРЕНИ В 3D:
-      // 1) Тонкая изогнутая веточка, разветвляющаяся на 3 пышных соцветия-кисти
-      //    (главная высокая дугообразная кисть + 2 роскошные боковые кисти!)
-      // 2) 5 широких, чётко видимых сердцевидных листьев сирени у основания ветки
-      // 3) ~285 отдельных пушистых 4- (и 5-!) лепестковых звёздочек-цветочков,
-      //    собранных в ажурные пышные облака (без конуса «ёлки»!)
+      // ПЫШНАЯ 3D-ВЕТКА СИРЕНИ С ЧЁТКИМ РАЗДЕЛЕНИЕМ КАЖДОГО ЛЕПЕСТКА:
+      // 1) Тонкая изогнутая веточка с 3 пышными кистями
+      // 2) 5 широких сердцевидных листьев у основания
+      // 3) Двухслойное наполнение соцветий:
+      //    - глубокий тёмно-лавандовый внутренний слой (создаёт объём и контраст)
+      //    - внешний слой скульптурных 4- и 5-лепестковых цветочков с 3D-разнесением
+      //      (Poisson-дистанция), чтобы каждый отдельный лепесток ясно читался!
       // ============================================================
       const GOLDEN_ANGLE = 2.399963229728653;
 
-      // Квадратичная кривая Безье для изящных живых ветвей
       function bezier3(p0, p1, p2, t) {
         const mt = 1 - t;
         return [
@@ -382,26 +382,22 @@
         ];
       }
 
-      // Главный нижний черенок ветки (от низа до развилки под кистями)
       const MAIN_STEM = {
         p0: [-0.26, -1.36,  0.04],
         p1: [-0.10, -0.88,  0.02],
         p2: [-0.02, -0.36,  0.00],
       };
 
-      // 3 пышных цветущих побега сирени, расходящихся живым букетом из развилки:
-      // 1) Главная высокая пышная кисть (слегка клонится вправо-вверх)
-      // 2) Пышная левая боковая кисть (наклонена влево-вверх)
-      // 3) Пышная правая передне-боковая кисть (создаёт роскошный объём и асимметрию!)
       const SHOOTS = [
         {
-          // Главная величественная кисть сирени
+          // Главная величественная пышная кисть сирени
           p0: [-0.02, -0.38,  0.00],
           p1: [ 0.04,  0.34,  0.04],
           p2: [ 0.24,  1.12, -0.04],
-          maxRadius: 0.44,
-          floretCount: 122,
-          floretScale: 1.04,
+          maxRadius: 0.45,
+          outerTarget: 76,
+          innerCount: 34,
+          floretScale: 1.18,
           clusters: 6,
           startDelay: 0.0,
         },
@@ -410,9 +406,10 @@
           p0: [-0.04, -0.44,  0.02],
           p1: [-0.38, -0.08,  0.14],
           p2: [-0.66,  0.54,  0.18],
-          maxRadius: 0.36,
-          floretCount: 86,
-          floretScale: 0.98,
+          maxRadius: 0.37,
+          outerTarget: 54,
+          innerCount: 24,
+          floretScale: 1.12,
           clusters: 5,
           startDelay: 0.08,
         },
@@ -421,26 +418,20 @@
           p0: [ 0.00, -0.42, -0.02],
           p1: [ 0.34, -0.14, -0.18],
           p2: [ 0.64,  0.30, -0.22],
-          maxRadius: 0.34,
-          floretCount: 78,
-          floretScale: 0.96,
+          maxRadius: 0.35,
+          outerTarget: 48,
+          innerCount: 20,
+          floretScale: 1.10,
           clusters: 4,
           startDelay: 0.12,
         },
       ];
 
-      // 5 выразительных сердцевидных листьев сирени на тонких черешках,
-      // широко раскинутых ниже соцветий — мгновенно узнаваемая ветка сирени!
       const LEAVES = [
-        // Крупный левый нижний лист (широко уходит влево-вниз)
         { stemT: 0.56, phi:  3.05, pitch: 1.06, len: 0.92, width: 0.68, droop: 0.38, fold: 0.16, petiole: 0.16 },
-        // Крупный правый лист (уходит вправо и слегка на зрителя)
         { stemT: 0.66, phi: -0.22, pitch: 0.98, len: 0.90, width: 0.66, droop: 0.34, fold: 0.15, petiole: 0.16 },
-        // Передний лево-нижний лист (виден сбоку и при вращении)
         { stemT: 0.42, phi:  1.88, pitch: 1.12, len: 0.84, width: 0.62, droop: 0.40, fold: 0.15, petiole: 0.15 },
-        // Задний правый лист (при вращении красиво обрамляет обратную сторону)
         { stemT: 0.48, phi: -1.42, pitch: 1.08, len: 0.86, width: 0.64, droop: 0.38, fold: 0.15, petiole: 0.15 },
-        // Средний передне-правый листок под кистью
         { stemT: 0.78, phi:  0.82, pitch: 1.02, len: 0.76, width: 0.56, droop: 0.32, fold: 0.14, petiole: 0.14 },
       ].map((lf, idx) => {
         const [bx, by, bz] = bezier3(MAIN_STEM.p0, MAIN_STEM.p1, MAIN_STEM.p2, lf.stemT);
@@ -453,11 +444,10 @@
         };
       });
 
-      // Генерация ~286 пышных 4- (и счастливых 5-!) лепестковых цветков сирени
-      // по 3 дугообразным побегам с ажурными округлыми подгроздями!
       const FLORETS = [];
+      const OUTER_POS = []; // для 3D-разнесения внешних цветков (чтобы лепестки не сливались!)
 
-      function addFloret(x, y, z, nx, ny, nz, size, bloomOrder, aoBase, isBudTip, seed) {
+      function addFloret(x, y, z, nx, ny, nz, size, bloomOrder, aoBase, isBudTip, isOuter, seed) {
         const [ox, oy, oz] = normalize3(nx, ny, nz);
         const upX = Math.abs(oy) < 0.92 ? 0 : 1;
         const upY = Math.abs(oy) < 0.92 ? 1 : 0;
@@ -474,7 +464,11 @@
 
         // 8% счастливых 5-лепестковых цветочков сирени!
         const petals = hash(seed * 3.1 + 17) < 0.08 ? 5 : 4;
-        const isOrchid = hash(seed * 5.7 + 9) < 0.44;
+        const isOrchid = hash(seed * 5.7 + 9) < 0.45;
+
+        if (isOuter) {
+          OUTER_POS.push([x, y, z, size]);
+        }
 
         FLORETS.push({
           x, y, z,
@@ -487,109 +481,142 @@
           bloomOrder: clamp(bloomOrder, 0, 1),
           aoBase,
           palOffset: isOrchid ? ORCHID_OFFSET : 0,
-          tintBoost: (hash(seed * 7.1 + 1) - 0.46) * 0.16,
+          tintBoost: (hash(seed * 7.1 + 1) - 0.48) * 0.14,
           budTip: isBudTip,
+          isOuter,
           seed,
         });
+      }
+
+      function isFarEnough(x, y, z, minDist) {
+        const md2 = minDist * minDist;
+        for (let k = 0; k < OUTER_POS.length; k++) {
+          const o = OUTER_POS[k];
+          const dx = x - o[0], dy = y - o[1], dz = z - o[2];
+          if (dx * dx + dy * dy + dz * dz < md2) return false;
+        }
+        return true;
       }
 
       let seedCounter = 1;
 
       for (let si = 0; si < SHOOTS.length; si++) {
         const sh = SHOOTS[si];
-        // Сначала расставляем округлые «облачка»-подсоцветия вдоль дуги побега
-        // — именно они дают пушистую, живую, НЕ коническую фактуру настоящей сирени!
         const subCenters = [];
         for (let ci = 0; ci < sh.clusters; ci++) {
           const ct = mix(0.14, 0.88, ci / Math.max(1, sh.clusters - 1));
           const [ax, ay, az] = bezier3(sh.p0, sh.p1, sh.p2, ct);
-          // Пышный округлый профиль (самый широкий в нижней/средней трети, мягко закруглён сверху)
           const env = Math.sin(Math.pow(ct, 0.62) * Math.PI * 0.92);
-          const puffR = sh.maxRadius * (0.34 + 0.66 * env);
-          // Лёгкое смещение подсоцветий по спирали, чтобы контур был ажурным и кудрявым!
+          const puffR = sh.maxRadius * (0.36 + 0.64 * env);
           const ang = ci * GOLDEN_ANGLE + si * 2.1;
           const off = puffR * 0.34 * (1 - ct * 0.55);
           subCenters.push({
             x: ax + Math.cos(ang) * off,
             y: ay,
             z: az + Math.sin(ang) * off,
-            r: puffR * (0.72 + 0.22 * hash(ci * 11 + si * 37)),
+            r: puffR * (0.74 + 0.20 * hash(ci * 11 + si * 37)),
             t: ct,
           });
         }
 
-        // Распределяем цветки сирени по этим пушистым подсоцветиям + верхушечной округлой макушке
-        for (let i = 0; i < sh.floretCount; i++) {
+        // (A) Глубокий внутренний бархатный слой (затемнённый — даёт густоту и мощный контраст
+        //     под светлыми раздельными лепестками наружных цветочков!)
+        for (let i = 0; i < sh.innerCount; i++) {
           const s = seedCounter++;
-          const frac = (i + 0.5) / sh.floretCount;
-
-          if (frac > 0.90) {
-            // Мягко закруглённая пушистая макушка кисти (с нежными полураскрытыми бутончиками)
-            const tipT = (frac - 0.90) / 0.10;
-            const [ax, ay, az] = bezier3(sh.p0, sh.p1, sh.p2, mix(0.90, 1.03, tipT));
-            const phi = i * GOLDEN_ANGLE + si;
-            const r = (1 - tipT * 0.72) * sh.maxRadius * 0.34;
-            const fx = ax + Math.cos(phi) * r;
-            const fy = ay + tipT * 0.06;
-            const fz = az + Math.sin(phi) * r;
-            const size = (0.115 + hash(s * 2.1) * 0.032) * sh.floretScale;
-            addFloret(
-              fx, fy, fz,
-              Math.cos(phi) * 0.55, 0.80, Math.sin(phi) * 0.55,
-              size,
-              clamp(0.82 + tipT * 0.18 + sh.startDelay, 0, 1),
-              0.84,
-              tipT > 0.45,
-              s
-            );
-            continue;
-          }
-
-          // Выбираем одно из пушистых облачков-подсоцветий
-          const cIdx = Math.min(subCenters.length - 1, Math.floor((frac / 0.90) * subCenters.length));
+          const frac = (i + 0.5) / sh.innerCount;
+          const cIdx = Math.min(subCenters.length - 1, Math.floor(frac * subCenters.length));
           const sc = subCenters[cIdx];
 
-          // Сферическое распределение цветков вокруг облачка-подсоцветия
-          const phi = i * GOLDEN_ANGLE + si * 1.7;
-          const cosTheta = 1 - 2 * hash(s * 3.3 + 1);
+          const phi = i * GOLDEN_ANGLE + si * 1.9;
+          const cosTheta = 1 - 2 * hash(s * 3.1 + 2);
           const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
-          const dx = sinTheta * Math.cos(phi);
-          const dy = cosTheta * 0.86;
-          const dz = sinTheta * Math.sin(phi);
+          const shell = 0.44 + 0.18 * hash(s * 2.3);
+          const fx = sc.x + sinTheta * Math.cos(phi) * sc.r * shell;
+          const fy = sc.y + cosTheta * 0.82 * sc.r * shell;
+          const fz = sc.z + sinTheta * Math.sin(phi) * sc.r * shell;
 
-          // 22% чуть глубже (чтобы гроздь была густой и пышной), 78% на пушистой поверхности!
-          const shell = i % 5 === 0 ? 0.54 : (0.82 + 0.32 * hash(s * 2.7));
-          const fx = sc.x + dx * sc.r * shell;
-          const fy = sc.y + dy * sc.r * shell;
-          const fz = sc.z + dz * sc.r * shell;
-
-          // Направление цветка наружу от своего подсоцветия (и от оси побега)
-          const [ax, ay, az] = bezier3(sh.p0, sh.p1, sh.p2, sc.t);
-          const outX = (fx - ax) * 0.65 + dx * 0.45;
-          const outY = (fy - ay) * 0.45 + dy * 0.45 + 0.15;
-          const outZ = (fz - az) * 0.65 + dz * 0.45;
-
-          const radialDist = Math.hypot(fx - ax, fz - az) / Math.max(0.1, sh.maxRadius);
-          const aoBase = clamp(0.42 + radialDist * 0.52 + (shell > 0.75 ? 0.14 : -0.10), 0.36, 1.0);
-          const size = mix(0.185, 0.130, sc.t) * (0.86 + hash(s * 4.7) * 0.28) * sh.floretScale;
-
+          const size = mix(0.18, 0.13, sc.t) * sh.floretScale;
           addFloret(
             fx, fy, fz,
-            outX, outY, outZ,
+            sinTheta * Math.cos(phi), cosTheta * 0.6 + 0.25, sinTheta * Math.sin(phi),
             size,
-            clamp(sc.t * 0.88 + sh.startDelay, 0, 1),
-            aoBase,
+            clamp(sc.t * 0.85 + sh.startDelay, 0, 1),
+            0.34 + 0.10 * hash(s * 5.1), // глубокая лавандовая тень внутри грозди!
+            false,
             false,
             s
           );
         }
+
+        // (B) Внешний скульптурный слой чётко разделённых 4- и 5-лепестковых цветочков!
+        let placed = 0;
+        let attempts = 0;
+        const maxAttempts = sh.outerTarget * 10;
+        while (placed < sh.outerTarget && attempts < maxAttempts) {
+          attempts++;
+          const s = seedCounter++;
+          const frac = ((placed + 0.5) / sh.outerTarget) * 0.92 + hash(s * 1.3) * 0.08;
+
+          let fx, fy, fz, outX, outY, outZ, size, order, isBud = false, minSep;
+
+          if (frac > 0.89) {
+            const tipT = clamp((frac - 0.89) / 0.11, 0, 1);
+            const [ax, ay, az] = bezier3(sh.p0, sh.p1, sh.p2, mix(0.89, 1.03, tipT));
+            const phi = attempts * GOLDEN_ANGLE + si;
+            const r = (1 - tipT * 0.70) * sh.maxRadius * 0.36;
+            fx = ax + Math.cos(phi) * r;
+            fy = ay + tipT * 0.06;
+            fz = az + Math.sin(phi) * r;
+            outX = Math.cos(phi) * 0.55;
+            outY = 0.82;
+            outZ = Math.sin(phi) * 0.55;
+            size = (0.125 + hash(s * 2.1) * 0.030) * sh.floretScale;
+            order = clamp(0.82 + tipT * 0.18 + sh.startDelay, 0, 1);
+            isBud = tipT > 0.45;
+            minSep = size * 0.82;
+          } else {
+            const cIdx = Math.min(subCenters.length - 1, Math.floor((frac / 0.89) * subCenters.length));
+            const sc = subCenters[cIdx];
+
+            const phi = attempts * GOLDEN_ANGLE + si * 1.7 + hash(s * 4.1) * 0.5;
+            const cosTheta = 1 - 2 * hash(s * 3.3 + 1);
+            const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
+            const dx = sinTheta * Math.cos(phi);
+            const dy = cosTheta * 0.86;
+            const dz = sinTheta * Math.sin(phi);
+
+            const shell = 0.86 + 0.24 * hash(s * 2.7);
+            fx = sc.x + dx * sc.r * shell;
+            fy = sc.y + dy * sc.r * shell;
+            fz = sc.z + dz * sc.r * shell;
+
+            const [ax, ay, az] = bezier3(sh.p0, sh.p1, sh.p2, sc.t);
+            outX = (fx - ax) * 0.62 + dx * 0.48;
+            outY = (fy - ay) * 0.42 + dy * 0.46 + 0.14;
+            outZ = (fz - az) * 0.62 + dz * 0.48;
+
+            size = mix(0.195, 0.142, sc.t) * (0.88 + hash(s * 4.7) * 0.24) * sh.floretScale;
+            order = clamp(sc.t * 0.88 + sh.startDelay, 0, 1);
+            // Минимум расстояния между соседними цветками (чуть ослабляем на поздних попытках)
+            const relax = attempts > sh.outerTarget * 5 ? 0.72 : 0.96;
+            minSep = size * relax;
+          }
+
+          if (!isFarEnough(fx, fy, fz, minSep)) continue;
+
+          placed++;
+          const aoBase = isBud ? 0.82 : (0.76 + 0.24 * hash(s * 6.3));
+          addFloret(fx, fy, fz, outX, outY, outZ, size, order, aoBase, isBud, true, s);
+        }
       }
 
-      // Предвычисленная сетка отдельного лепестка цветка сирени:
-      // чёткая суженная шейка у основания + широкая округлая «ложечка»,
-      // чтобы у каждого цветочка ясно читался 4-лепестковый крестик сирени!
-      const F_NU = 8;
-      const F_NV = 7;
+      // ============================================================
+      // Скульптурный лепесток цветка сирени с ЧЁТКИМИ ВЫРЕЗАМИ:
+      // 12x10 точек на каждый лепесток (ни одной дырки внутри лепестка,
+      // зато чистая резная граница между 4 лепестками каждого цветочка!)
+      // ============================================================
+      const F_NU = 12;
+      const F_NV = 10;
       const F_U = new Float32Array(F_NU);
       const F_W = new Float32Array(F_NU);
       const F_V = new Float32Array(F_NV);
@@ -597,11 +624,13 @@
       for (let iu = 0; iu < F_NU; iu++) {
         const u = (iu + 0.5) / F_NU;
         F_U[iu] = u;
-        if (u < 0.60) {
-          // Узкая шейка у центрального зева -> чёткие промежутки между 4 лепестками!
-          F_W[iu] = 0.08 + 0.92 * Math.pow(Math.sin((u / 0.60) * Math.PI * 0.5), 1.35);
+        if (u < 0.58) {
+          // Узкая ножка у зева -> выраженный воздушный зазор между соседними лепестками!
+          const t = u / 0.58;
+          F_W[iu] = 0.06 + 0.94 * Math.pow(Math.sin(t * Math.PI * 0.5), 1.65);
         } else {
-          const t = (u - 0.60) / 0.40;
+          // Округлая лепестковая «ложечка» на конце
+          const t = (u - 0.58) / 0.42;
           F_W[iu] = Math.sqrt(Math.max(0, 1 - t * t));
         }
       }
@@ -683,10 +712,9 @@
       canvas.addEventListener("lostpointercapture", endDrag);
 
       // ============================================================
-      // Непрерывно осыпающиеся с сирени частицы-буквы («ялюблю»)
-      // точно в сиреневых оттенках самих цветочков!
+      // Непрерывно осыпающиеся с сирени чёткие буквы «ялюблю»
       // ============================================================
-      const MAX_SHED_PARTICLES = 280;
+      const MAX_SHED_PARTICLES = 260;
       const shedParticles = [];
       let shedCarry = 0;
       let particleCharCursor = 0;
@@ -696,9 +724,9 @@
       function emitShedParticles(dt, bloomLevel, extraRate) {
         if (shedSourceCount === 0 || bloomLevel < 0.16) return;
 
-        const rate = (20 + 48 * bloomLevel + extraRate) * smoothstep(0.16, 0.70, bloomLevel);
+        const rate = (18 + 42 * bloomLevel + extraRate) * smoothstep(0.16, 0.70, bloomLevel);
         shedCarry += rate * dt;
-        const toSpawn = Math.min(12, Math.floor(shedCarry));
+        const toSpawn = Math.min(10, Math.floor(shedCarry));
         shedCarry -= toSpawn;
 
         const cx = W * 0.5;
@@ -724,7 +752,7 @@
           const isOrchid = rawPal >= ORCHID_OFFSET && rawPal < LEAF_OFFSET;
           const baseOff = isOrchid ? ORCHID_OFFSET : 0;
           const localIdx = clamp(rawPal - baseOff, 0, LILAC_LEVELS - 1);
-          const boosted = baseOff + Math.min(LILAC_LEVELS - 1, localIdx + 9);
+          const boosted = baseOff + Math.min(LILAC_LEVELS - 1, localIdx + 10);
 
           const r = PAL_RGB[boosted * 3];
           const g = PAL_RGB[boosted * 3 + 1];
@@ -742,18 +770,18 @@
             g,
             b,
             age: 0,
-            life: 2.9 + Math.random() * 2.5,
+            life: 3.0 + Math.random() * 2.5,
             vx: dx * (9 + Math.random() * 14) + (Math.random() - 0.42) * 14,
             vy: 9 + Math.random() * 22 + Math.max(0, dy) * 10,
-            gravity: 15 + Math.random() * 20,
+            gravity: 14 + Math.random() * 19,
             drag: 0.45 + Math.random() * 0.40,
             phase: Math.random() * Math.PI * 2,
-            swayFreq: 1.5 + Math.random() * 1.8,
+            swayFreq: 1.5 + Math.random() * 1.7,
             swayAmp: 10 + Math.random() * 18,
-            twinkleSpeed: 3.0 + Math.random() * 4.5,
-            sizeScale: 0.94 + Math.random() * 0.46,
-            rot: (Math.random() - 0.5) * 0.35,
-            rotSpeed: (Math.random() - 0.5) * 0.55,
+            twinkleSpeed: 3.0 + Math.random() * 4.2,
+            sizeScale: 1.16 + Math.random() * 0.54,
+            rot: (Math.random() - 0.5) * 0.24,
+            rotSpeed: (Math.random() - 0.5) * 0.34,
           });
         }
       }
@@ -765,9 +793,10 @@
         mainCtx.textAlign = "center";
         mainCtx.textBaseline = "middle";
 
-        const fSmall = `600 ${(fontSize * 0.98).toFixed(2)}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`;
-        const fMed = `600 ${(fontSize * 1.18).toFixed(2)}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`;
-        const fLarge = `600 ${(fontSize * 1.40).toFixed(2)}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`;
+        // Крупнее и чётче, чтобы падающие буквы «я», «л», «ю», «б» отлично читались!
+        const fSmall = `600 ${(fontSize * 1.18).toFixed(2)}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`;
+        const fMed = `600 ${(fontSize * 1.44).toFixed(2)}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`;
+        const fLarge = `600 ${(fontSize * 1.70).toFixed(2)}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`;
         let lastFontBucket = -1;
 
         for (let i = shedParticles.length - 1; i >= 0; i--) {
@@ -791,14 +820,14 @@
           p.rot += p.rotSpeed * dt;
 
           const fadeIn = smoothstep(0.0, 0.12, progress);
-          const fadeOut = 1 - smoothstep(0.58, 1.0, progress);
-          const edgeFade = p.y > H * 0.87 ? clamp(1 - (p.y - H * 0.87) / (H * 0.13), 0, 1) : 1;
-          const twinkle = 0.76 + 0.24 * Math.sin(elapsedSec * p.twinkleSpeed + p.phase);
-          const alpha = fadeIn * fadeOut * edgeFade * twinkle * 0.95;
+          const fadeOut = 1 - smoothstep(0.60, 1.0, progress);
+          const edgeFade = p.y > H * 0.88 ? clamp(1 - (p.y - H * 0.88) / (H * 0.12), 0, 1) : 1;
+          const twinkle = 0.82 + 0.18 * Math.sin(elapsedSec * p.twinkleSpeed + p.phase);
+          const alpha = fadeIn * fadeOut * edgeFade * twinkle * 0.96;
 
           if (alpha < 0.02) continue;
 
-          const bucket = p.sizeScale < 1.08 ? 0 : p.sizeScale < 1.25 ? 1 : 2;
+          const bucket = p.sizeScale < 1.33 ? 0 : p.sizeScale < 1.52 ? 1 : 2;
           if (bucket !== lastFontBucket) {
             mainCtx.font = bucket === 0 ? fSmall : bucket === 1 ? fMed : fLarge;
             lastFontBucket = bucket;
@@ -818,9 +847,9 @@
       }
 
       // ============================================================
-      // Рендер 3D-ветки пышной сирени в сетку символов
+      // Рендер 3D-ветки пышной сирени в высокоплотную сетку символов
       // ============================================================
-      const BRANCH_WORLD_HALF_H = 1.46;
+      const BRANCH_WORLD_HALF_H = 1.44;
 
       function renderLilacGrid(elapsedSec, spinY, pitchX, rollZ) {
         zBuf.fill(-1e9);
@@ -841,7 +870,6 @@
         const breathe = 1 + 0.010 * Math.sin(elapsedSec * 1.1) * bloom;
         const scale = mix(0.32, 1.0, stemGrow) * breathe;
 
-        // Матрица поворота R = Rz(rollZ) * Rx(pitchX) * Ry(spinY)
         const cy = Math.cos(spinY), sy = Math.sin(spinY);
         const cxr = Math.cos(pitchX), sxr = Math.sin(pitchX);
         const cz = Math.cos(rollZ), sz = Math.sin(rollZ);
@@ -896,7 +924,7 @@
 
         function drawTubeSegment(p0, p1, p2, rStart, rEnd, maxT, steps) {
           if (maxT <= 0.01) return;
-          const rings = 8;
+          const rings = 10;
           for (let i = 0; i <= steps; i++) {
             const t = (i / steps) * maxT;
             const [bx, by, bz] = bezier3(p0, p1, p2, t);
@@ -916,31 +944,25 @@
           }
         }
 
-        // ------------------------------------------------------------
-        // 1. Тонкая изящная веточка (нижний стебель + короткие ответвления в кисти,
-        //    которые НЕ торчат голой палкой над нераспустившейся верхушкой!)
-        // ------------------------------------------------------------
-        drawTubeSegment(MAIN_STEM.p0, MAIN_STEM.p1, MAIN_STEM.p2, 0.036, 0.024, stemGrow, 52);
+        // 1. Тонкая изящная веточка
+        drawTubeSegment(MAIN_STEM.p0, MAIN_STEM.p1, MAIN_STEM.p2, 0.036, 0.024, stemGrow, 64);
         const shootStemGrow = clamp(bloom * 1.15, 0, 0.65);
         for (let si = 0; si < SHOOTS.length; si++) {
           const sh = SHOOTS[si];
-          drawTubeSegment(sh.p0, sh.p1, sh.p2, 0.022, 0.010, shootStemGrow, 26);
+          drawTubeSegment(sh.p0, sh.p1, sh.p2, 0.022, 0.010, shootStemGrow, 30);
         }
 
-        // ------------------------------------------------------------
-        // 2. 5 широких сердцевидных листьев сирени на тонких черешках!
-        // ------------------------------------------------------------
+        // 2. 5 широких сердцевидных листьев сирени
         const leafGrow = easeOutCubic(clamp((elapsedSec - 0.16) / 1.9, 0, 1));
         if (leafGrow > 0.02) {
-          const lNu = 36;
-          const lNv = 30;
+          const lNu = 48;
+          const lNv = 40;
           for (let li = 0; li < LEAVES.length; li++) {
             const lf = LEAVES[li];
             const len = lf.len * leafGrow;
             const wid = lf.width * leafGrow;
             const pet = lf.petiole * leafGrow;
 
-            // Тонкий черешок от ветки к основанию листа
             const pEndX = lf.bx + pet * Math.sin(lf.pitch) * lf.cosPhi;
             const pEndY = lf.by + pet * Math.cos(lf.pitch);
             const pEndZ = lf.bz + pet * Math.sin(lf.pitch) * lf.sinPhi;
@@ -948,12 +970,11 @@
               [lf.bx, lf.by, lf.bz],
               [(lf.bx + pEndX) * 0.5, (lf.by + pEndY) * 0.5 + 0.02, (lf.bz + pEndZ) * 0.5],
               [pEndX, pEndY, pEndZ],
-              0.015, 0.010, 1.0, 10
+              0.015, 0.010, 1.0, 12
             );
 
             for (let iu = 0; iu < lNu; iu++) {
               const u = (iu + 0.5) / lNu;
-              // Настоящий сердцевидный силуэт листа сирени (округлые ушки у основания + острый кончик)
               const heartWidth = Math.sin(Math.pow(u, 0.52) * Math.PI) * (1 - 0.14 * u);
               const baseNotch = Math.exp(-u * 6.0) * 0.18;
 
@@ -1000,13 +1021,10 @@
           }
         }
 
-        // ------------------------------------------------------------
-        // 3. ~286 пышных 4- и 5-лепестковых цветочков сирени на 3 кистях!
-        // ------------------------------------------------------------
+        // 3. Чётко разделённые 4- и 5-лепестковые цветочки сирени!
         for (let fi = 0; fi < FLORETS.length; fi++) {
           const fl = FLORETS[fi];
 
-          // Волна распускания идёт снизу вверх по всем трём кистям!
           const localRaw = clamp((bloom * 1.46 - fl.bloomOrder * 0.44), 0, 1);
           if (localRaw <= 0.01) continue;
           const fb = easeOutCubic(localRaw);
@@ -1024,10 +1042,10 @@
           const macroDiff1 = Math.max(0, fnx * L1[0] + fny * L1[1] + fnz * L1[2]);
           const macroDiff2 = Math.max(0, fnx * L2[0] + fny * L2[1] + fnz * L2[2]);
           const macroFresnel = Math.pow(1 - Math.abs(clamp(fnz, -1, 1)), 1.9);
-          const crownTint = fl.budTip ? 0.80 : 1.0;
+          const crownTint = fl.budTip ? 0.78 : 1.0;
 
           const petalDirs = fl.petals === 5 ? PETAL_DIRS_5 : PETAL_DIRS_4;
-          const petalOpenTilt = mix(0.24, 1.08, openFactor);
+          const petalOpenTilt = mix(0.24, 1.12, openFactor);
 
           for (let pk = 0; pk < petalDirs.length; pk++) {
             const [d0x, d0y] = petalDirs[pk];
@@ -1044,39 +1062,47 @@
             const widY = fl.t1y * pwx + fl.t2y * pwy;
             const widZ = fl.t1z * pwx + fl.t2z * pwy;
 
-            let pnx = m00 * (fl.ox * 0.76 + dirX * 0.36) + m01 * (fl.oy * 0.76 + dirY * 0.36) + m02 * (fl.oz * 0.76 + dirZ * 0.36);
-            let pny = m10 * (fl.ox * 0.76 + dirX * 0.36) + m11 * (fl.oy * 0.76 + dirY * 0.36) + m12 * (fl.oz * 0.76 + dirZ * 0.36);
-            let pnz = m20 * (fl.ox * 0.76 + dirX * 0.36) + m21 * (fl.oy * 0.76 + dirY * 0.36) + m22 * (fl.oz * 0.76 + dirZ * 0.36);
+            // Усиленная индивидуальная ориентация каждого из 4 лепестков (даёт резкую светотень между ними!)
+            let pnx = m00 * (fl.ox * 0.68 + dirX * 0.46) + m01 * (fl.oy * 0.68 + dirY * 0.46) + m02 * (fl.oz * 0.68 + dirZ * 0.46);
+            let pny = m10 * (fl.ox * 0.68 + dirX * 0.46) + m11 * (fl.oy * 0.68 + dirY * 0.46) + m12 * (fl.oz * 0.68 + dirZ * 0.46);
+            let pnz = m20 * (fl.ox * 0.68 + dirX * 0.46) + m21 * (fl.oy * 0.68 + dirY * 0.46) + m22 * (fl.oz * 0.68 + dirZ * 0.46);
             const pnLen = Math.hypot(pnx, pny, pnz) || 1;
             pnx /= pnLen; pny /= pnLen; pnz /= pnLen;
             if (pnz < 0) { pnx = -pnx; pny = -pny; pnz = -pnz; }
 
             const petalDiff = Math.max(0, pnx * L1[0] + pny * L1[1] + pnz * L1[2]);
-            const petalRim = Math.pow(1 - clamp(pnz, 0, 1), 1.8) * 0.24;
+            const petalRim = Math.pow(1 - clamp(pnz, 0, 1), 1.8) * 0.22;
 
             for (let iu = 0; iu < F_NU; iu++) {
               const u = F_U[iu];
               const wShape = F_W[iu];
-              const radial = u * flSize * petalOpenTilt;
-              const lift = (0.24 + 0.56 * u * (1 - 0.52 * openFactor) - 0.14 * u * u * openFactor) * flSize;
-              // Мягкий лавандовый зев внутри каждого цветочка -> светящиеся бело-лавандовые лепестки!
-              const throatAO = 0.14 + 0.86 * smoothstep(0.08, 0.84, u);
-              const tipSheen = smoothstep(0.66, 1.0, u) * (0.16 + 0.20 * petalDiff);
+              // Начинаем лепесток с небольшого отступа от центра (0.14..1.0),
+              // чтобы в центре каждого цветочка был чёткий глубокий лавандовый глазок!
+              const uRad = 0.10 + u * 0.90;
+              const radial = uRad * flSize * petalOpenTilt;
+              const lift = (0.20 + 0.56 * u * (1 - 0.52 * openFactor) - 0.16 * u * u * openFactor) * flSize;
+
+              // Сильный контраст от тёмного центрального зева -> к яркому фарфорово-белому лепестку!
+              const throatAO = 0.08 + 0.92 * smoothstep(0.06, 0.72, u);
+              const tipHighlight = smoothstep(0.58, 0.98, u) * (0.18 + 0.22 * petalDiff);
 
               for (let iv = 0; iv < F_NV; iv++) {
                 const v = F_V[iv];
                 const v2 = F_V2[iv];
-                const lat = v * flSize * 0.42 * wShape;
-                const spoon = (1 - v2) * 0.11 * flSize * wShape;
+                // Чуть уже по ширине (0.34 вместо 0.42), чтобы между 4 лепестками был чистый просвет!
+                const lat = v * flSize * 0.34 * wShape;
+                // Выраженная вогнутая «ложечка» лепестка + яркая приподнятая кромка по краям (v2)
+                const spoon = (1 - v2) * 0.12 * flSize * wShape;
+                const edgeLip = v2 * 0.16 * smoothstep(0.25, 0.85, u);
 
                 const px = fl.x + dirX * radial + widX * lat + fl.ox * (lift + spoon);
                 const py = fl.y + dirY * radial + widY * lat + fl.oy * (lift + spoon);
                 const pz = fl.z + dirZ * radial + widZ * lat + fl.oz * (lift + spoon);
 
                 const rawShade = (
-                  (0.10 + 0.46 * macroDiff1 + 0.34 * petalDiff + 0.14 * macroDiff2) * fl.aoBase * throatAO * crownTint
-                  + tipSheen * fl.aoBase
-                  + (macroFresnel * 0.22 + petalRim) * (0.38 + 0.62 * u)
+                  (0.07 + 0.38 * macroDiff1 + 0.44 * petalDiff + 0.12 * macroDiff2) * fl.aoBase * throatAO * crownTint
+                  + (tipHighlight + edgeLip) * fl.aoBase
+                  + (macroFresnel * 0.18 + petalRim) * (0.35 + 0.65 * u)
                   + fl.tintBoost
                 );
                 const shade = clamp(rawShade * globalAlpha, 0, 1);
@@ -1088,9 +1114,8 @@
           }
         }
 
-        // ------------------------------------------------------------
-        // 4. Закрытие единичных внутренних просветов (сохраняет ажурность цветочков!)
-        // ------------------------------------------------------------
+        // 4. Закрываем ТОЛЬКО полностью окружённые (4 из 4 соседей!) 1-пиксельные просветы,
+        //    чтобы НИКОГДА не склеивать резные вырезы между соседними лепестками!
         for (let row = 1; row < rows - 1; row++) {
           const rowOff = row * cols;
           for (let col = 1; col < cols - 1; col++) {
@@ -1101,25 +1126,21 @@
             const nR = kindBuf[idx + 1];
             const nU = kindBuf[idx - cols];
             const nD = kindBuf[idx + cols];
-            const count = (nL ? 1 : 0) + (nR ? 1 : 0) + (nU ? 1 : 0) + (nD ? 1 : 0);
-            if (count < 3) continue;
+            if (!nL || !nR || !nU || !nD) continue;
 
-            let bestZ = -1e9;
-            let bestColor = 0;
-            let bestKind = 1;
-            if (nL && zBuf[idx - 1] > bestZ) { bestZ = zBuf[idx - 1]; bestColor = colorIdxBuf[idx - 1]; bestKind = nL; }
-            if (nR && zBuf[idx + 1] > bestZ) { bestZ = zBuf[idx + 1]; bestColor = colorIdxBuf[idx + 1]; bestKind = nR; }
-            if (nU && zBuf[idx - cols] > bestZ) { bestZ = zBuf[idx - cols]; bestColor = colorIdxBuf[idx - cols]; bestKind = nU; }
-            if (nD && zBuf[idx + cols] > bestZ) { bestZ = zBuf[idx + cols]; bestColor = colorIdxBuf[idx + cols]; bestKind = nD; }
+            let bestZ = zBuf[idx - 1];
+            let bestColor = colorIdxBuf[idx - 1];
+            let bestKind = nL;
+            if (zBuf[idx + 1] > bestZ) { bestZ = zBuf[idx + 1]; bestColor = colorIdxBuf[idx + 1]; bestKind = nR; }
+            if (zBuf[idx - cols] > bestZ) { bestZ = zBuf[idx - cols]; bestColor = colorIdxBuf[idx - cols]; bestKind = nU; }
+            if (zBuf[idx + cols] > bestZ) { bestZ = zBuf[idx + cols]; bestColor = colorIdxBuf[idx + cols]; bestKind = nD; }
             zBuf[idx] = bestZ;
             colorIdxBuf[idx] = bestColor;
             kindBuf[idx] = bestKind;
           }
         }
 
-        // ------------------------------------------------------------
-        // 5. Отрисовка сетки символов «люблю» и сбор источников падающих букв
-        // ------------------------------------------------------------
+        // 5. Отрисовка плотной читаемой сетки символов «ялюблю»
         mainCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
         mainCtx.clearRect(0, 0, W, H);
         mainCtx.font = `600 ${fontSize.toFixed(2)}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`;
@@ -1128,10 +1149,12 @@
 
         let lastPalIdx = -1;
         shedSourceCount = 0;
+        const wLen = wordChars.length;
 
         for (let row = 0; row < rows; row++) {
           const py = gridOriginY + (row + 0.5) * cellH;
           const rowOff = row * cols;
+          const rowShift = row; // сдвиг на 1 букву на строку -> читаемо и без вертикальных полос!
           for (let col = 0; col < cols; col++) {
             const idx = rowOff + col;
             const kind = kindBuf[idx];
@@ -1141,7 +1164,7 @@
 
             if (kind === 1) {
               const localShade = palIdx >= ORCHID_OFFSET ? palIdx - ORCHID_OFFSET : palIdx;
-              if (localShade >= 26) {
+              if (localShade >= 30) {
                 shedSourceIndices[shedSourceCount++] = idx;
               }
             }
@@ -1152,7 +1175,7 @@
             }
 
             const px = gridOriginX + (col + 0.5) * cellW;
-            const ch = wordChars[(col + row * 3) % wordChars.length];
+            const ch = wordChars[(col + rowShift) % wLen];
             mainCtx.fillText(ch, px, py);
           }
         }
@@ -1161,7 +1184,7 @@
       }
 
       // ============================================================
-      // Фон + Сиреневые боке + Двухступенчатый оптический bloom
+      // Фон + Лавандово-белые боке + Деликатный bloom (не размывает края лепестков!)
       // ============================================================
       function drawBackgroundAndBokeh(dt, elapsedSec, auraIntensity) {
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1170,13 +1193,13 @@
         ctx.fillRect(0, 0, W, H);
 
         const cx = W * 0.5;
-        const auraR = Math.max(W, H) * 0.60;
-        const glowBoost = 0.22 + auraIntensity * 0.38;
+        const auraR = Math.max(W, H) * 0.62;
+        const glowBoost = 0.22 + auraIntensity * 0.36;
 
-        const bgGrad = ctx.createRadialGradient(cx, centerY - plumeScalePx * 0.08, plumeScalePx * 0.06, cx, centerY, auraR);
-        bgGrad.addColorStop(0.0, `rgba(132, 112, 204, ${(glowBoost * 0.72).toFixed(3)})`);
-        bgGrad.addColorStop(0.36, `rgba(68, 52, 124, ${(glowBoost * 0.50).toFixed(3)})`);
-        bgGrad.addColorStop(0.72, `rgba(22, 16, 46, ${(glowBoost * 0.32).toFixed(3)})`);
+        const bgGrad = ctx.createRadialGradient(cx, centerY - plumeScalePx * 0.06, plumeScalePx * 0.06, cx, centerY, auraR);
+        bgGrad.addColorStop(0.0, `rgba(130, 110, 204, ${(glowBoost * 0.70).toFixed(3)})`);
+        bgGrad.addColorStop(0.38, `rgba(66, 50, 122, ${(glowBoost * 0.48).toFixed(3)})`);
+        bgGrad.addColorStop(0.74, `rgba(22, 16, 46, ${(glowBoost * 0.30).toFixed(3)})`);
         bgGrad.addColorStop(1.0, "rgba(6, 4, 12, 0)");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
@@ -1221,12 +1244,13 @@
 
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
+        // Деликатное ореольное свечение: сохраняет воздушность, но НЕ забивает зазоры между лепестками!
         ctx.save();
         ctx.globalCompositeOperation = "screen";
-        ctx.globalAlpha = 0.46;
+        ctx.globalAlpha = 0.36;
         ctx.drawImage(bloomCanvas2, 0, 0, W, H);
 
-        ctx.globalAlpha = 0.38;
+        ctx.globalAlpha = 0.28;
         ctx.drawImage(bloomCanvas, 0, 0, W, H);
         ctx.restore();
 
@@ -1238,7 +1262,7 @@
 
         ctx.save();
         ctx.globalCompositeOperation = "screen";
-        ctx.globalAlpha = 0.18;
+        ctx.globalAlpha = 0.12;
         ctx.drawImage(bloomCanvas, 0, 0, W, H);
         ctx.restore();
       }
@@ -1312,24 +1336,24 @@
         bloomCanvas2.height = Math.max(48, Math.round(H * 0.13));
 
         const isPortrait = H >= W;
-        // Комфортный отступ от заголовка «для тебя:» и на телефоне, и на десктопе
+        // Крупная, величественная сирень (на ~28% больше!), чтобы и лепестки, и буквы «ялюблю» читались идеально!
         const branchHeightPx = isPortrait
-          ? Math.min(H * 0.58, W * 1.18)
-          : Math.min(H * 0.66, W * 0.62);
+          ? Math.min(H * 0.74, W * 1.44)
+          : Math.min(H * 0.82, W * 0.76);
 
         plumeScalePx = branchHeightPx * 0.5;
-        centerY = isPortrait ? H * 0.49 : H * 0.54;
+        centerY = isPortrait ? H * 0.51 : H * 0.54;
 
-        const targetRows = Math.round(clamp(branchHeightPx / 5.1, 84, 118));
+        // Повышенная плотность символов (~116–138 строк по высоте ветки) при чётком читаемом шрифте!
+        const targetRows = Math.round(clamp(branchHeightPx / 4.85, 114, 144));
         cellH = branchHeightPx / targetRows;
-        cellW = cellH / 1.38;
-        fontSize = cellH * 1.04;
+        cellW = cellH / 1.32;
+        fontSize = cellH * 1.10;
 
-        // Просторная сетка по ширине (для раскидистых листьев и 3 пышных кистей сирени!)
-        const gridW = branchHeightPx * 1.18;
-        const gridH = branchHeightPx * 1.18;
-        cols = Math.max(88, Math.ceil(gridW / cellW));
-        rows = Math.max(84, Math.ceil(gridH / cellH));
+        const gridW = branchHeightPx * 1.16;
+        const gridH = branchHeightPx * 1.14;
+        cols = Math.max(114, Math.ceil(gridW / cellW));
+        rows = Math.max(114, Math.ceil(gridH / cellH));
 
         gridOriginX = W * 0.5 - (cols * cellW) * 0.5;
         gridOriginY = centerY - (rows * cellH) * 0.5;
@@ -1379,7 +1403,7 @@
           clamp(baseRoll + userRoll, -0.32, 0.32)
         );
 
-        const extraSpinBurst = Math.min(48, (Math.abs(spinVel) + Math.abs(pitchVel)) * 12);
+        const extraSpinBurst = Math.min(44, (Math.abs(spinVel) + Math.abs(pitchVel)) * 12);
         emitShedParticles(dt, auraIntensity, extraSpinBurst);
         updateAndRenderShedParticles(dt, totalTime);
 
